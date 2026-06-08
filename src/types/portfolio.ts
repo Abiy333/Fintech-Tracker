@@ -7,7 +7,6 @@ export const TransactionStatus = {
 export type TransactionStatusType =
   (typeof TransactionStatus)[keyof typeof TransactionStatus];
 
-// 1. Common properties that EVERY transaction must have
 interface BaseTransaction {
   id: string;
   timestamp: number;
@@ -15,7 +14,6 @@ interface BaseTransaction {
   amount: number;
 }
 
-// 2. Specific structure for traditional money (USD, EUR, NGN)
 export interface FiatTransaction extends BaseTransaction {
   type: "FIAT";
   currency: "USD" | "EUR" | "NGN";
@@ -23,7 +21,6 @@ export interface FiatTransaction extends BaseTransaction {
   routingNumber: string;
 }
 
-// 3. Specific structure for digital assets (BTC, ETH, SOL)
 export interface CryptoTransaction extends BaseTransaction {
   type: "CRYPTO";
   asset: "BTC" | "ETH" | "SOL";
@@ -31,7 +28,6 @@ export interface CryptoTransaction extends BaseTransaction {
   gasFee: number;
 }
 
-// 4. The Discriminated Union: A transaction can only be one or the other
 export type Transaction = FiatTransaction | CryptoTransaction;
 
 export interface MarketFeedResponse<T> {
@@ -50,12 +46,11 @@ export const btcPriceFeed: MarketFeedResponse<{
     twentyFourHourVolume: 1250000000,
   },
 };
-// A type predicate guard checking if a transaction is Crypto
+
 export function isCryptoTransaction(tx: Transaction): tx is CryptoTransaction {
   return tx.type === "CRYPTO";
 }
 
-// A type predicate guard checking if a transaction is Fiat
 export function isFiatTransaction(tx: Transaction): tx is FiatTransaction {
   return tx.type === "FIAT";
 }
@@ -63,7 +58,6 @@ export function isFiatTransaction(tx: Transaction): tx is FiatTransaction {
 export function calculateTotalGas(transactions: Transaction[]): number {
   let totalGas = 0;
   transactions.forEach((tx) => {
-    // Missing conditional guard here
     if (isCryptoTransaction(tx)) {
       totalGas += tx.gasFee;
     }
@@ -74,7 +68,7 @@ export function calculateTotalGas(transactions: Transaction[]): number {
 export const mockTransactionHistory: Transaction[] = [
   {
     id: "tx-fiat-001",
-    timestamp: 1774872000, // Simulated timestamp
+    timestamp: 1774872000,
     status: "COMPLETED",
     amount: 5000.0,
     type: "FIAT",
@@ -128,7 +122,5 @@ export interface PortfolioState {
   userAddress: string;
   isNetworkLoading: boolean;
   transactions: Transaction[];
-  // An object map where keys are asset symbols and values are current prices
-  // e.g., { "BTC": 94549, "ETH": 3200 }
   marketPrices: Record<"BTC" | "ETH" | "SOL", number>;
 }
